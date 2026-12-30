@@ -41,6 +41,7 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Challenge item = challenges.get(position);
         holder.tvCategory.setText(item.getCategory());
+        holder.tvDifficulty.setText(item.getDifficulty());
         holder.tvKarmaReward.setText("+" + item.getKarmaPoints() + " Karma");
         holder.tvTitle.setText(item.getTitle());
         holder.tvDesc.setText(item.getDescription());
@@ -65,6 +66,7 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView tvCategory;
+        final TextView tvDifficulty;
         final TextView tvKarmaReward;
         final TextView tvTitle;
         final TextView tvDesc;
@@ -73,6 +75,7 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             tvCategory = itemView.findViewById(R.id.tv_category);
+            tvDifficulty = itemView.findViewById(R.id.tv_difficulty);
             tvKarmaReward = itemView.findViewById(R.id.tv_karma_reward);
             tvTitle = itemView.findViewById(R.id.tv_challenge_title);
             tvDesc = itemView.findViewById(R.id.tv_challenge_desc);
