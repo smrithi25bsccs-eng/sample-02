@@ -62,6 +62,23 @@ public class CommunityMapFragment extends Fragment {
             rvLeaderboard.setAdapter(new LeaderboardAdapter(karmaManager.getLeaderboard(scope)));
         });
 
+        view.findViewById(R.id.btn_community_feed).setOnClickListener(v ->
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Community Feed")
+                        .setMessage("Maya Lin shared: \"Planted 3 trees at Oakwood Park!\"\n♥ 24 Likes  •  💬 5 Comments\n\nAarav Patel shared: \"Donated 10 books to the community library.\"\n♥ 18 Likes  •  💬 3 Comments")
+                        .setPositiveButton("Like Latest ♥", (d, w) ->
+                                android.widget.Toast.makeText(requireContext(), "Liked Maya Lin's kindness post!", android.widget.Toast.LENGTH_SHORT).show())
+                        .setNegativeButton("Close", null)
+                        .show());
+
+        view.findViewById(R.id.btn_find_friends).setOnClickListener(v ->
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Find & Follow Friends")
+                        .setItems(new String[]{"Maya Lin (410 Karma) — Follow", "Liam Brooks (220 Karma) — Follow", "Sofia Gomez (145 Karma) — Follow"}, (d, which) ->
+                                android.widget.Toast.makeText(requireContext(), "Followed friend! You can now celebrate their achievements.", android.widget.Toast.LENGTH_SHORT).show())
+                        .setNegativeButton("Close", null)
+                        .show());
+
         mapCanvas.post(() -> {
             int width = mapCanvas.getWidth();
             int height = mapCanvas.getHeight();

@@ -205,15 +205,19 @@ public class KarmaManager {
                 .putString(KEY_LAST_ACTIVE_DATE, today)
                 .apply();
 
-        addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null, null);
+        addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null, null, "");
         recordActiveDate(today);
         return milestoneMsg;
     }
 
     public void logCustomKindness(String title, String description, String category, int karmaPoints, String customDate, String photoUri) {
+        logCustomKindness(title, description, category, karmaPoints, customDate, photoUri, "");
+    }
+
+    public void logCustomKindness(String title, String description, String category, int karmaPoints, String customDate, String photoUri, String location) {
         int newKarma = getTotalKarma() + karmaPoints;
         prefs.edit().putInt(KEY_KARMA, newKarma).apply();
-        addActivityLog(title, description, category, karmaPoints, customDate, photoUri);
+        addActivityLog(title, description, category, karmaPoints, customDate, photoUri, location);
         String isoDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
         recordActiveDate(isoDate);
     }
@@ -241,12 +245,12 @@ public class KarmaManager {
         return defaults;
     }
 
-    private void addActivityLog(String title, String description, String category, int karmaEarned, String customDate, String photoUri) {
+    private void addActivityLog(String title, String description, String category, int karmaEarned, String customDate, String photoUri, String location) {
         List<ActivityLog> logs = getActivityLogs();
         String timestamp = (customDate != null && !customDate.isEmpty())
                 ? customDate
                 : new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()).format(new Date());
-        logs.add(0, new ActivityLog(title, description, category, karmaEarned, timestamp, photoUri));
+        logs.add(0, new ActivityLog(title, description, category, karmaEarned, timestamp, photoUri, location));
 
         JSONArray array = new JSONArray();
         for (ActivityLog log : logs) {
@@ -258,6 +262,7 @@ public class KarmaManager {
                 obj.put("karma", log.getKarmaEarned());
                 obj.put("time", log.getTimestamp());
                 obj.put("photo", log.getPhotoUri() != null ? log.getPhotoUri() : "");
+                obj.put("location", log.getLocation() != null ? log.getLocation() : "");
                 array.put(obj);
             } catch (JSONException ignored) {}
         }
@@ -283,7 +288,8 @@ public class KarmaManager {
                         obj.getString("category"),
                         obj.getInt("karma"),
                         obj.getString("time"),
-                        obj.optString("photo", "")
+                        obj.optString("photo", ""),
+                        obj.optString("location", "")
                 ));
             }
         } catch (JSONException ignored) {}

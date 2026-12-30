@@ -38,7 +38,11 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
         } else {
             holder.tvDesc.setVisibility(View.GONE);
         }
-        holder.tvMeta.setText(log.getCategory() + " • " + log.getTimestamp());
+        String meta = log.getCategory() + " • " + log.getTimestamp();
+        if (log.getLocation() != null && !log.getLocation().isEmpty()) {
+            meta += " • " + log.getLocation();
+        }
+        holder.tvMeta.setText(meta);
         holder.tvKarma.setText("+" + log.getKarmaEarned());
         if (log.getPhotoUri() != null && !log.getPhotoUri().isEmpty()) {
             holder.ivPhoto.setVisibility(View.VISIBLE);

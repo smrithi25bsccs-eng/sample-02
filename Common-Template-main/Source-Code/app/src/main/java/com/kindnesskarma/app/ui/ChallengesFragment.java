@@ -161,6 +161,7 @@ public class ChallengesFragment extends Fragment {
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_log_kindness, null);
         EditText etTitle = dialogView.findViewById(R.id.et_act_title);
         EditText etDesc = dialogView.findViewById(R.id.et_act_desc);
+        EditText etLocation = dialogView.findViewById(R.id.et_act_location);
         android.widget.Spinner spinnerCategory = dialogView.findViewById(R.id.spinner_act_category);
         android.widget.Button btnPickDate = dialogView.findViewById(R.id.btn_pick_date);
         android.widget.Button btnAttachPhoto = dialogView.findViewById(R.id.btn_attach_photo);
@@ -192,9 +193,10 @@ public class ChallengesFragment extends Fragment {
                 .setPositiveButton("Log", (dialog, which) -> {
                     String title = etTitle.getText().toString().trim();
                     String desc = etDesc.getText().toString().trim();
+                    String location = etLocation.getText().toString().trim();
                     String category = spinnerCategory.getSelectedItem().toString();
                     if (!title.isEmpty()) {
-                        karmaManager.logCustomKindness(title, desc, category, 25, selectedDate[0], pendingPhotoUri);
+                        karmaManager.logCustomKindness(title, desc, category, 25, selectedDate[0], pendingPhotoUri, location);
                         Toast.makeText(requireContext(), "+25 Karma earned!", Toast.LENGTH_SHORT).show();
                         refreshUI();
                     }
