@@ -19,6 +19,7 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
 
     public interface OnChallengeCompleteListener {
         void onComplete(Challenge challenge);
+        void onSelect(Challenge challenge);
     }
 
     private final List<Challenge> challenges;
@@ -43,6 +44,7 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
         holder.tvKarmaReward.setText("+" + item.getKarmaPoints() + " Karma");
         holder.tvTitle.setText(item.getTitle());
         holder.tvDesc.setText(item.getDescription());
+        holder.itemView.setOnClickListener(v -> listener.onSelect(item));
 
         if (item.isCompleted()) {
             holder.btnComplete.setText("Completed ✓");

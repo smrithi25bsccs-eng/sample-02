@@ -92,11 +92,21 @@ public class KarmaManager {
     public List<Challenge> getDailyChallenges() {
         Set<String> completed = prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>());
         List<Challenge> pool = new ArrayList<>();
-        pool.add(new Challenge("c1", "Help a Neighbor", "Offer to carry groceries or check in on a neighbor.", "Helping People", 35, completed.contains("c1")));
-        pool.add(new Challenge("c2", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40, completed.contains("c2")));
-        pool.add(new Challenge("c3", "Feed or Care for Animals", "Leave fresh water for stray animals or donate pet food.", "Animal Care", 30, completed.contains("c3")));
-        pool.add(new Challenge("c4", "Call or Help Family", "Help a family member with a chore or call to check in.", "Family", 25, completed.contains("c4")));
-        pool.add(new Challenge("c5", "Thank a Teacher or Volunteer", "Send a thank-you note or volunteer an hour locally.", "Community Service", 45, completed.contains("c5")));
+        pool.add(new Challenge("c1", "Help a Neighbor", "Offer to carry groceries or check in on a neighbor.", "Helping People", 35,
+                "1. Knock or message a neighbor.\n2. Offer help with groceries, mail, or a quick errand.\n3. Share a warm smile.",
+                "Easy", "10 mins", completed.contains("c1")));
+        pool.add(new Challenge("c2", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40,
+                "1. Bring a small bag and gloves on your walk.\n2. Collect at least 5 pieces of litter.\n3. Dispose of them in a recycling or trash bin.",
+                "Easy", "15 mins", completed.contains("c2")));
+        pool.add(new Challenge("c3", "Feed or Care for Animals", "Leave fresh water for stray animals or donate pet food.", "Animal Care", 30,
+                "1. Place a clean bowl of fresh water in a shaded spot.\n2. Or drop off a small bag of pet food at a local shelter.",
+                "Easy", "10 mins", completed.contains("c3")));
+        pool.add(new Challenge("c4", "Call or Help Family", "Help a family member with a chore or call to check in.", "Family", 25,
+                "1. Call a parent, sibling, or relative.\n2. Ask how their day is going and listen attentively.\n3. Offer help with a task if nearby.",
+                "Easy", "15 mins", completed.contains("c4")));
+        pool.add(new Challenge("c5", "Thank a Teacher or Volunteer", "Send a thank-you note or volunteer an hour locally.", "Community Service", 45,
+                "1. Write a short, sincere thank-you message to a teacher or mentor.\n2. Mention one specific way they helped you.",
+                "Medium", "20 mins", completed.contains("c5")));
 
         int dayOfYear = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR);
         int featuredIndex = dayOfYear % pool.size();

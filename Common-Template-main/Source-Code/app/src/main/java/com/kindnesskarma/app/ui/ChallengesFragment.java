@@ -89,11 +89,41 @@ public class ChallengesFragment extends Fragment {
                 filtered.add(c);
             }
         }
-        rvChallenges.setAdapter(new ChallengeAdapter(filtered, challenge -> {
-            karmaManager.completeChallenge(challenge);
-            Toast.makeText(requireContext(), "+" + challenge.getKarmaPoints() + " Karma earned!", Toast.LENGTH_SHORT).show();
-            refreshUI();
+        rvChallenges.setAdapter(new ChallengeAdapter(filtered, new ChallengeAdapter.OnChallengeCompleteListener() {
+            @Override
+            public void onComplete(Challenge challenge) {
+                karmaManager.completeChallenge(challenge);
+                Toast.makeText(requireContext(), "+" + challenge.getKarmaPoints() + " Karma earned!", Toast.LENGTH_SHORT).show();
+                refreshUI();
+            }
+
+            @Override
+            public void onSelect(Challenge challenge) {
+                showChallengeDetailsDialog(challenge);
+            }
         }));
+    }
+
+    private void showChallengeDetailsDialog(Challenge challenge) {
+        String message = challenge.getDescription() + "\n\n"
+                + "Instructions:\n" + challenge.getInstructions() + "\n\n"
+                + "Difficulty: " + challenge.getDifficulty() + "\n"
+                + "Estimated Time: " + challenge.getEstimatedTime() + "\n"
+                + "Reward: +" + challenge.getKarmaPoints() + " Karma";
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setTitle(challenge.getTitle() + " (" + challenge.getCategory() + ")")
+                .setMessage(message)
+                .setNegativeButton("Close", null);
+
+        if (!challenge.isCompleted()) {
+            builder.setPositiveButton("Complete Challenge", (d, w) -> {
+                karmaManager.completeChallenge(challenge);
+                Toast.makeText(requireContext(), "+" + challenge.getKarmaPoints() + " Karma earned!", Toast.LENGTH_SHORT).show();
+                refreshUI();
+            });
+        }
+        builder.show();
     }
 
     private void showLogCustomDialog() {
