@@ -15,10 +15,12 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.ChipGroup;
 import com.kindnesskarma.app.R;
 import com.kindnesskarma.app.data.KarmaManager;
 import com.kindnesskarma.app.model.Challenge;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ChallengesFragment extends Fragment {
@@ -30,6 +32,7 @@ public class ChallengesFragment extends Fragment {
     private TextView tvRankBadge;
     private TextView tvQuote;
     private RecyclerView rvChallenges;
+    private String selectedCategory = "All";
 
     private final String[] quotes = {
             "“No act of kindness, no matter how small, is ever wasted.” — Aesop",
@@ -54,6 +57,19 @@ public class ChallengesFragment extends Fragment {
 
         view.findViewById(R.id.btn_log_custom).setOnClickListener(v -> showLogCustomDialog());
 
+        ChipGroup chipGroup = view.findViewById(R.id.chip_group_categories);
+        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) return;
+            int id = checkedIds.get(0);
+            if (id == R.id.chip_helping_people) selectedCategory = "Helping People";
+            else if (id == R.id.chip_environment) selectedCategory = "Environment";
+            else if (id == R.id.chip_animal_care) selectedCategory = "Animal Care";
+            else if (id == R.id.chip_family) selectedCategory = "Family";
+            else if (id == R.id.chip_community_service) selectedCategory = "Community Service";
+            else selectedCategory = "All";
+            refreshUI();
+        });
+
         refreshUI();
         return view;
     }
@@ -66,8 +82,14 @@ public class ChallengesFragment extends Fragment {
         int quoteIndex = karmaManager.getActivityLogs().size() % quotes.length;
         tvQuote.setText(quotes[quoteIndex]);
 
-        List<Challenge> challenges = karmaManager.getDailyChallenges();
-        rvChallenges.setAdapter(new ChallengeAdapter(challenges, challenge -> {
+        List<Challenge> allChallenges = karmaManager.getDailyChallenges();
+        List<Challenge> filtered = new ArrayList<>();
+        for (Challenge c : allChallenges) {
+            if ("All".equals(selectedCategory) || selectedCategory.equals(c.getCategory())) {
+                filtered.add(c);
+            }
+        }
+        rvChallenges.setAdapter(new ChallengeAdapter(filtered, challenge -> {
             karmaManager.completeChallenge(challenge);
             Toast.makeText(requireContext(), "+" + challenge.getKarmaPoints() + " Karma earned!", Toast.LENGTH_SHORT).show();
             refreshUI();

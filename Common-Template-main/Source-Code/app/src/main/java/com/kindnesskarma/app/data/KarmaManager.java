@@ -92,11 +92,11 @@ public class KarmaManager {
     public List<Challenge> getDailyChallenges() {
         Set<String> completed = prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>());
         List<Challenge> pool = new ArrayList<>();
-        pool.add(new Challenge("c1", "Help a Neighbor", "Offer to carry groceries, water plants, or check in on a neighbor.", "Community", 35, completed.contains("c1")));
-        pool.add(new Challenge("c2", "Thank a Teacher or Mentor", "Send a heartfelt thank-you note to someone who taught or guided you.", "Gratitude", 30, completed.contains("c2")));
-        pool.add(new Challenge("c3", "Pay It Forward Coffee", "Buy a coffee or snack for the person behind you in line.", "Generosity", 35, completed.contains("c3")));
-        pool.add(new Challenge("c4", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40, completed.contains("c4")));
-        pool.add(new Challenge("c5", "Compliment a Stranger", "Give a genuine, kind compliment to brighten someone's day.", "Positivity", 25, completed.contains("c5")));
+        pool.add(new Challenge("c1", "Help a Neighbor", "Offer to carry groceries or check in on a neighbor.", "Helping People", 35, completed.contains("c1")));
+        pool.add(new Challenge("c2", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40, completed.contains("c2")));
+        pool.add(new Challenge("c3", "Feed or Care for Animals", "Leave fresh water for stray animals or donate pet food.", "Animal Care", 30, completed.contains("c3")));
+        pool.add(new Challenge("c4", "Call or Help Family", "Help a family member with a chore or call to check in.", "Family", 25, completed.contains("c4")));
+        pool.add(new Challenge("c5", "Thank a Teacher or Volunteer", "Send a thank-you note or volunteer an hour locally.", "Community Service", 45, completed.contains("c5")));
 
         int dayOfYear = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR);
         int featuredIndex = dayOfYear % pool.size();
