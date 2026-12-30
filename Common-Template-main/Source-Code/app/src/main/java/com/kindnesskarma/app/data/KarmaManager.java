@@ -28,6 +28,7 @@ public class KarmaManager {
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
     private static final String KEY_LOGGED_IN = "logged_in";
     private static final String KEY_USER_IDENTITY = "user_identity";
+    private static final String KEY_LAST_ACTIVE_DATE = "last_active_date";
 
     private static KarmaManager instance;
     private final SharedPreferences prefs;
@@ -157,21 +158,45 @@ public class KarmaManager {
         return candidates.get(idx);
     }
 
-    public void completeChallenge(Challenge challenge) {
-        if (challenge.isCompleted()) return;
+    public String completeChallenge(Challenge challenge) {
+        if (challenge.isCompleted()) return null;
         Set<String> completed = new HashSet<>(prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>()));
         completed.add(challenge.getId());
 
-        int newKarma = getTotalKarma() + challenge.getKarmaPoints();
-        int newStreak = getDailyStreak() + (completed.size() == 1 ? 1 : 0);
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String lastDate = prefs.getString(KEY_LAST_ACTIVE_DATE, "");
+        int newStreak = getDailyStreak();
+        int milestoneBonus = 0;
+        String milestoneMsg = null;
+
+        if (!today.equals(lastDate)) {
+            newStreak += 1;
+            if (newStreak == 3) {
+                milestoneBonus = 25;
+                milestoneMsg = "3-Day Streak Milestone! +25 Bonus Karma";
+            } else if (newStreak == 7) {
+                milestoneBonus = 50;
+                milestoneMsg = "7-Day Streak Milestone! +50 Bonus Karma";
+            } else if (newStreak == 14) {
+                milestoneBonus = 100;
+                milestoneMsg = "14-Day Streak Milestone! +100 Bonus Karma";
+            } else if (newStreak == 30) {
+                milestoneBonus = 250;
+                milestoneMsg = "30-Day Streak Milestone! +250 Bonus Karma";
+            }
+        }
+
+        int newKarma = getTotalKarma() + challenge.getKarmaPoints() + milestoneBonus;
 
         prefs.edit()
                 .putStringSet(KEY_COMPLETED_IDS, completed)
                 .putInt(KEY_KARMA, newKarma)
                 .putInt(KEY_STREAK, newStreak)
+                .putString(KEY_LAST_ACTIVE_DATE, today)
                 .apply();
 
         addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null, null);
+        return milestoneMsg;
     }
 
     public void logCustomKindness(String title, String description, String category, int karmaPoints, String customDate, String photoUri) {

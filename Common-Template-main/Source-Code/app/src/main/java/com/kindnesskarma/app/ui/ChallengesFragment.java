@@ -109,8 +109,15 @@ public class ChallengesFragment extends Fragment {
         rvChallenges.setAdapter(new ChallengeAdapter(filtered, new ChallengeAdapter.OnChallengeCompleteListener() {
             @Override
             public void onComplete(Challenge challenge) {
-                karmaManager.completeChallenge(challenge);
+                String milestone = karmaManager.completeChallenge(challenge);
                 Toast.makeText(requireContext(), "+" + challenge.getKarmaPoints() + " Karma earned!", Toast.LENGTH_SHORT).show();
+                if (milestone != null) {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Streak Milestone Unlocked!")
+                            .setMessage(milestone)
+                            .setPositiveButton("Awesome!", null)
+                            .show();
+                }
                 refreshUI();
             }
 
@@ -135,8 +142,15 @@ public class ChallengesFragment extends Fragment {
 
         if (!challenge.isCompleted()) {
             builder.setPositiveButton("Complete Challenge", (d, w) -> {
-                karmaManager.completeChallenge(challenge);
+                String milestone = karmaManager.completeChallenge(challenge);
                 Toast.makeText(requireContext(), "+" + challenge.getKarmaPoints() + " Karma earned!", Toast.LENGTH_SHORT).show();
+                if (milestone != null) {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Streak Milestone Unlocked!")
+                            .setMessage(milestone)
+                            .setPositiveButton("Awesome!", null)
+                            .show();
+                }
                 refreshUI();
             });
         }
