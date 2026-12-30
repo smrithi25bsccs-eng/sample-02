@@ -49,7 +49,9 @@ public class SplashActivity extends AppCompatActivity {
                 .start();
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            startActivity(new Intent(SplashActivity.this, MainActivity.class));
+            boolean done = com.kindnesskarma.app.data.KarmaManager.getInstance(this).isOnboardingCompleted();
+            Class<?> target = done ? MainActivity.class : OnboardingActivity.class;
+            startActivity(new Intent(SplashActivity.this, target));
             finish();
         }, SPLASH_DURATION_MS);
     }

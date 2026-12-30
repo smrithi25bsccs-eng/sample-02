@@ -25,6 +25,7 @@ public class KarmaManager {
     private static final String KEY_STREAK = "daily_streak";
     private static final String KEY_COMPLETED_IDS = "completed_ids";
     private static final String KEY_ACTIVITY_LOGS = "activity_logs";
+    private static final String KEY_ONBOARDING_DONE = "onboarding_done";
 
     private static KarmaManager instance;
     private final SharedPreferences prefs;
@@ -38,6 +39,14 @@ public class KarmaManager {
             instance = new KarmaManager(context);
         }
         return instance;
+    }
+
+    public boolean isOnboardingCompleted() {
+        return prefs.getBoolean(KEY_ONBOARDING_DONE, false);
+    }
+
+    public void setOnboardingCompleted(boolean completed) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, completed).apply();
     }
 
     public int getTotalKarma() {
