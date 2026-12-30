@@ -14,7 +14,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.ChipGroup;
 import com.kindnesskarma.app.R;
 import com.kindnesskarma.app.data.KarmaManager;
 import com.kindnesskarma.app.model.CommunityPin;
@@ -38,11 +41,26 @@ public class CommunityMapFragment extends Fragment {
         tvPinDesc = view.findViewById(R.id.tv_pin_desc);
         tvPinKarma = view.findViewById(R.id.tv_pin_karma);
         FrameLayout mapCanvas = view.findViewById(R.id.map_canvas);
+        RecyclerView rvLeaderboard = view.findViewById(R.id.rv_leaderboard);
+        ChipGroup chipGroup = view.findViewById(R.id.chip_group_leaderboard);
 
-        List<CommunityPin> pins = KarmaManager.getInstance(requireContext()).getCommunityPins();
+        KarmaManager karmaManager = KarmaManager.getInstance(requireContext());
+        List<CommunityPin> pins = karmaManager.getCommunityPins();
         if (!pins.isEmpty()) {
             showPinDetails(pins.get(0));
         }
+
+        rvLeaderboard.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvLeaderboard.setAdapter(new LeaderboardAdapter(karmaManager.getLeaderboard("Global")));
+
+        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) return;
+            int id = checkedIds.get(0);
+            String scope = "Global";
+            if (id == R.id.chip_country) scope = "Country";
+            else if (id == R.id.chip_friends) scope = "Friends";
+            rvLeaderboard.setAdapter(new LeaderboardAdapter(karmaManager.getLeaderboard(scope)));
+        });
 
         mapCanvas.post(() -> {
             int width = mapCanvas.getWidth();

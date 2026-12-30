@@ -7,6 +7,7 @@ import com.kindnesskarma.app.model.ActivityLog;
 import com.kindnesskarma.app.model.Badge;
 import com.kindnesskarma.app.model.Challenge;
 import com.kindnesskarma.app.model.CommunityPin;
+import com.kindnesskarma.app.model.LeaderboardEntry;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -317,11 +318,35 @@ public class KarmaManager {
 
     public List<CommunityPin> getCommunityPins() {
         List<CommunityPin> pins = new ArrayList<>();
-        pins.add(new CommunityPin("Free Little Pantry", "Oakwood Park", "Stocked with canned goods & books by 12 neighbors.", "Generosity", 50, 0.24f, 0.28f));
-        pins.add(new CommunityPin("Park Cleanup Crew", "Riverside Trail", "Collected 8 bags of recyclables this morning.", "Environment", 45, 0.68f, 0.22f));
-        pins.add(new CommunityPin("Senior Tech Help", "Maple Library", "Volunteers helping seniors set up video calls.", "Community", 40, 0.45f, 0.52f));
-        pins.add(new CommunityPin("Warm Coat Drive", "Central Plaza", "35 coats donated for the winter shelter.", "Generosity", 60, 0.75f, 0.68f));
-        pins.add(new CommunityPin("Community Garden", "Elm Street", "Fresh herbs & veggies shared freely with locals.", "Environment", 35, 0.22f, 0.74f));
+        pins.add(new CommunityPin("Community Food Pantry", "United States", "140+ neighbors stocked free pantry boxes this week.", "Helping People", 85, 0.22f, 0.36f));
+        pins.add(new CommunityPin("Beach & River Cleanup", "India", "Volunteers collected 45 kg of coastal plastic.", "Environment", 90, 0.68f, 0.48f));
+        pins.add(new CommunityPin("Stray Animal Care", "Brazil", "Local youth fed and sheltered 28 stray dogs.", "Animal Care", 70, 0.33f, 0.66f));
+        pins.add(new CommunityPin("Senior Tech Mentors", "United Kingdom", "Students taught 50+ seniors how to video call family.", "Community Service", 75, 0.48f, 0.28f));
+        pins.add(new CommunityPin("Tree Planting Drive", "Kenya", "300 native saplings planted along school grounds.", "Environment", 110, 0.56f, 0.56f));
+        pins.add(new CommunityPin("Neighborhood Meal Share", "Japan", "Warm bento meals shared with elderly residents.", "Helping People", 80, 0.82f, 0.38f));
         return pins;
+    }
+
+    public List<LeaderboardEntry> getLeaderboard(String scope) {
+        int myKarma = getTotalKarma();
+        int myActs = getActivityLogs().size();
+        List<LeaderboardEntry> list = new ArrayList<>();
+        if ("Country".equals(scope)) {
+            list.add(new LeaderboardEntry(1, "Aarav Patel", "India", 28, 640, false));
+            list.add(new LeaderboardEntry(2, "Meera Nair", "India", 22, 490, false));
+            list.add(new LeaderboardEntry(3, "You", "India", myActs, myKarma, true));
+            list.add(new LeaderboardEntry(4, "Rohan Verma", "India", 9, 180, false));
+        } else if ("Friends".equals(scope)) {
+            list.add(new LeaderboardEntry(1, "Maya Lin", "Friends", 19, 410, false));
+            list.add(new LeaderboardEntry(2, "You", "Friends", myActs, myKarma, true));
+            list.add(new LeaderboardEntry(3, "Liam Brooks", "Friends", 11, 220, false));
+            list.add(new LeaderboardEntry(4, "Sofia Gomez", "Friends", 7, 145, false));
+        } else {
+            list.add(new LeaderboardEntry(1, "Elena Rostova", "Global", 45, 1120, false));
+            list.add(new LeaderboardEntry(2, "Kenji Sato", "Japan", 38, 890, false));
+            list.add(new LeaderboardEntry(3, "Aarav Patel", "India", 28, 640, false));
+            list.add(new LeaderboardEntry(4, "You", "Global", myActs, myKarma, true));
+        }
+        return list;
     }
 }
