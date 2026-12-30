@@ -171,25 +171,28 @@ public class KarmaManager {
                 .putInt(KEY_STREAK, newStreak)
                 .apply();
 
-        addActivityLog(challenge.getTitle(), challenge.getCategory(), challenge.getKarmaPoints());
+        addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null);
     }
 
-    public void logCustomKindness(String title, String category, int karmaPoints) {
+    public void logCustomKindness(String title, String description, String category, int karmaPoints, String customDate) {
         int newKarma = getTotalKarma() + karmaPoints;
         prefs.edit().putInt(KEY_KARMA, newKarma).apply();
-        addActivityLog(title, category, karmaPoints);
+        addActivityLog(title, description, category, karmaPoints, customDate);
     }
 
-    private void addActivityLog(String title, String category, int karmaEarned) {
+    private void addActivityLog(String title, String description, String category, int karmaEarned, String customDate) {
         List<ActivityLog> logs = getActivityLogs();
-        String timestamp = new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()).format(new Date());
-        logs.add(0, new ActivityLog(title, category, karmaEarned, timestamp));
+        String timestamp = (customDate != null && !customDate.isEmpty())
+                ? customDate
+                : new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()).format(new Date());
+        logs.add(0, new ActivityLog(title, description, category, karmaEarned, timestamp));
 
         JSONArray array = new JSONArray();
         for (ActivityLog log : logs) {
             try {
                 JSONObject obj = new JSONObject();
                 obj.put("title", log.getTitle());
+                obj.put("desc", log.getDescription());
                 obj.put("category", log.getCategory());
                 obj.put("karma", log.getKarmaEarned());
                 obj.put("time", log.getTimestamp());
@@ -203,9 +206,9 @@ public class KarmaManager {
         List<ActivityLog> logs = new ArrayList<>();
         String raw = prefs.getString(KEY_ACTIVITY_LOGS, null);
         if (raw == null) {
-            logs.add(new ActivityLog("Helped neighbor carry groceries", "Community", 30, "Yesterday, 5:40 PM"));
-            logs.add(new ActivityLog("Donated winter coat", "Generosity", 50, "Dec 28, 11:15 AM"));
-            logs.add(new ActivityLog("Planted herbs in community garden", "Environment", 40, "Dec 27, 9:30 AM"));
+            logs.add(new ActivityLog("Helped neighbor carry groceries", "Carried two heavy bags up the stairs.", "Helping People", 30, "Yesterday, 5:40 PM"));
+            logs.add(new ActivityLog("Donated winter coat", "Dropped off a clean coat at the shelter.", "Community Service", 50, "Dec 28, 11:15 AM"));
+            logs.add(new ActivityLog("Planted herbs in community garden", "Added basil and mint to the shared bed.", "Environment", 40, "Dec 27, 9:30 AM"));
             return logs;
         }
         try {
@@ -214,6 +217,7 @@ public class KarmaManager {
                 JSONObject obj = array.getJSONObject(i);
                 logs.add(new ActivityLog(
                         obj.getString("title"),
+                        obj.optString("desc", ""),
                         obj.getString("category"),
                         obj.getInt("karma"),
                         obj.getString("time")

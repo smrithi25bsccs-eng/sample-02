@@ -32,6 +32,12 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ActivityLog log = logs.get(position);
         holder.tvTitle.setText(log.getTitle());
+        if (log.getDescription() != null && !log.getDescription().isEmpty()) {
+            holder.tvDesc.setVisibility(View.VISIBLE);
+            holder.tvDesc.setText(log.getDescription());
+        } else {
+            holder.tvDesc.setVisibility(View.GONE);
+        }
         holder.tvMeta.setText(log.getCategory() + " • " + log.getTimestamp());
         holder.tvKarma.setText("+" + log.getKarmaEarned());
     }
@@ -43,12 +49,14 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView tvTitle;
+        final TextView tvDesc;
         final TextView tvMeta;
         final TextView tvKarma;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             tvTitle = itemView.findViewById(R.id.tv_act_title);
+            tvDesc = itemView.findViewById(R.id.tv_act_desc);
             tvMeta = itemView.findViewById(R.id.tv_act_meta);
             tvKarma = itemView.findViewById(R.id.tv_act_karma);
         }

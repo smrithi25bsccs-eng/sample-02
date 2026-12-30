@@ -9,14 +9,30 @@
         android:id="@+id/et_act_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Describe your act of kindness"
+        android:hint="Activity title"
         android:inputType="textCapSentences" />
 
     <EditText
-        android:id="@+id/et_act_category"
+        android:id="@+id/et_act_desc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Category (e.g. Community, Environment)"
-        android:inputType="textCapWords" />
+        android:layout_marginTop="10dp"
+        android:hint="Description (what did you do?)"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minLines="2" />
+
+    <Spinner
+        android:id="@+id/spinner_act_category"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" />
+
+    <Button
+        android:id="@+id/btn_pick_date"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Date: Today"
+        android:textAllCaps="false" />
 </LinearLayout>

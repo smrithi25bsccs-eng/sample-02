@@ -133,16 +133,36 @@ public class ChallengesFragment extends Fragment {
     private void showLogCustomDialog() {
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_log_kindness, null);
         EditText etTitle = dialogView.findViewById(R.id.et_act_title);
-        EditText etCategory = dialogView.findViewById(R.id.et_act_category);
+        EditText etDesc = dialogView.findViewById(R.id.et_act_desc);
+        android.widget.Spinner spinnerCategory = dialogView.findViewById(R.id.spinner_act_category);
+        android.widget.Button btnPickDate = dialogView.findViewById(R.id.btn_pick_date);
+
+        String[] categories = {"Helping People", "Environment", "Animal Care", "Family", "Community Service"};
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_spinner_dropdown_item, categories);
+        spinnerCategory.setAdapter(adapter);
+
+        final String[] selectedDate = {""};
+        btnPickDate.setOnClickListener(v -> {
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            new android.app.DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
+                java.util.Calendar chosen = java.util.Calendar.getInstance();
+                chosen.set(year, month, dayOfMonth);
+                String formatted = new java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(chosen.getTime());
+                selectedDate[0] = formatted;
+                btnPickDate.setText("Date: " + formatted);
+            }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show();
+        });
 
         new AlertDialog.Builder(requireContext())
                 .setTitle("Log Kindness Act (+25 Karma)")
                 .setView(dialogView)
                 .setPositiveButton("Log", (dialog, which) -> {
                     String title = etTitle.getText().toString().trim();
-                    String category = etCategory.getText().toString().trim();
+                    String desc = etDesc.getText().toString().trim();
+                    String category = spinnerCategory.getSelectedItem().toString();
                     if (!title.isEmpty()) {
-                        karmaManager.logCustomKindness(title, category.isEmpty() ? "Kindness" : category, 25);
+                        karmaManager.logCustomKindness(title, desc, category, 25, selectedDate[0]);
                         Toast.makeText(requireContext(), "+25 Karma earned!", Toast.LENGTH_SHORT).show();
                         refreshUI();
                     }
