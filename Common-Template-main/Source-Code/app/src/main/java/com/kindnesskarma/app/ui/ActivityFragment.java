@@ -44,12 +44,16 @@ public class ActivityFragment extends Fragment {
         List<ActivityLog> logs = karmaManager.getActivityLogs();
         TextView tvActsCount = view.findViewById(R.id.tv_acts_count);
         TextView tvActivityKarma = view.findViewById(R.id.tv_activity_karma);
+        RecyclerView rvBadges = view.findViewById(R.id.rv_badges);
         RecyclerView rvActivity = view.findViewById(R.id.rv_activity);
         tvCalendarMonth = view.findViewById(R.id.tv_calendar_month);
         rvCalendar = view.findViewById(R.id.rv_calendar);
 
         tvActsCount.setText(String.valueOf(logs.size()));
         tvActivityKarma.setText(String.valueOf(karmaManager.getTotalKarma()));
+
+        rvBadges.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        rvBadges.setAdapter(new BadgeAdapter(karmaManager.getBadges()));
 
         rvCalendar.setLayoutManager(new GridLayoutManager(requireContext(), 7));
         view.findViewById(R.id.btn_prev_month).setOnClickListener(v -> {

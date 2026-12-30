@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.kindnesskarma.app.model.ActivityLog;
+import com.kindnesskarma.app.model.Badge;
 import com.kindnesskarma.app.model.Challenge;
 import com.kindnesskarma.app.model.CommunityPin;
 
@@ -279,6 +280,32 @@ public class KarmaManager {
             }
         } catch (JSONException ignored) {}
         return logs;
+    }
+
+    public List<Badge> getBadges() {
+        List<ActivityLog> logs = getActivityLogs();
+        int totalKarma = getTotalKarma();
+        int helpingCount = 0;
+        int envCount = 0;
+        int animalCount = 0;
+        int communityCount = 0;
+
+        for (ActivityLog log : logs) {
+            String cat = log.getCategory();
+            if ("Helping People".equals(cat)) helpingCount++;
+            else if ("Environment".equals(cat)) envCount++;
+            else if ("Animal Care".equals(cat)) animalCount++;
+            else if ("Community Service".equals(cat)) communityCount++;
+        }
+
+        List<Badge> badges = new ArrayList<>();
+        badges.add(new Badge("Kindness Starter", "Completed your first act of kindness", logs.size() >= 1, "1+ act logged"));
+        badges.add(new Badge("Helping Hero", "Supported neighbors and people in need", helpingCount >= 1, "1+ Helping People act"));
+        badges.add(new Badge("Nature Protector", "Cared for the planet & local greenery", envCount >= 1, "1+ Environment act"));
+        badges.add(new Badge("Animal Ally", "Showed compassion to animals", animalCount >= 1, "1+ Animal Care act"));
+        badges.add(new Badge("Community Pillar", "Gave back through community service", communityCount >= 1, "1+ Community Service act"));
+        badges.add(new Badge("Karma Champion", "Reached 250+ total Karma points", totalKarma >= 250, "250+ Karma points"));
+        return badges;
     }
 
     public List<CommunityPin> getCommunityPins() {
