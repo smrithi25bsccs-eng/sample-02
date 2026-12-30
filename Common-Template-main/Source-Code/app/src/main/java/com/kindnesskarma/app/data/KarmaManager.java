@@ -91,13 +91,23 @@ public class KarmaManager {
 
     public List<Challenge> getDailyChallenges() {
         Set<String> completed = prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>());
-        List<Challenge> list = new ArrayList<>();
-        list.add(new Challenge("c1", "Pay It Forward Coffee", "Buy a coffee or snack for the person behind you in line.", "Community", 35, completed.contains("c1")));
-        list.add(new Challenge("c2", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40, completed.contains("c2")));
-        list.add(new Challenge("c3", "Send a Gratitude Note", "Message a friend, mentor, or family member thanking them.", "Connection", 25, completed.contains("c3")));
-        list.add(new Challenge("c4", "Share a Book or Meal", "Donate a book to a little free library or share extra food.", "Generosity", 50, completed.contains("c4")));
-        list.add(new Challenge("c5", "Compliment a Stranger", "Give a genuine, kind compliment to brighten someone's day.", "Positivity", 20, completed.contains("c5")));
-        return list;
+        List<Challenge> pool = new ArrayList<>();
+        pool.add(new Challenge("c1", "Help a Neighbor", "Offer to carry groceries, water plants, or check in on a neighbor.", "Community", 35, completed.contains("c1")));
+        pool.add(new Challenge("c2", "Thank a Teacher or Mentor", "Send a heartfelt thank-you note to someone who taught or guided you.", "Gratitude", 30, completed.contains("c2")));
+        pool.add(new Challenge("c3", "Pay It Forward Coffee", "Buy a coffee or snack for the person behind you in line.", "Generosity", 35, completed.contains("c3")));
+        pool.add(new Challenge("c4", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40, completed.contains("c4")));
+        pool.add(new Challenge("c5", "Compliment a Stranger", "Give a genuine, kind compliment to brighten someone's day.", "Positivity", 25, completed.contains("c5")));
+
+        int dayOfYear = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR);
+        int featuredIndex = dayOfYear % pool.size();
+        List<Challenge> ordered = new ArrayList<>();
+        ordered.add(pool.get(featuredIndex));
+        for (int i = 0; i < pool.size(); i++) {
+            if (i != featuredIndex) {
+                ordered.add(pool.get(i));
+            }
+        }
+        return ordered;
     }
 
     public void completeChallenge(Challenge challenge) {
