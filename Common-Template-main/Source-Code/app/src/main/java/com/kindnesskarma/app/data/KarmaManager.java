@@ -26,6 +26,8 @@ public class KarmaManager {
     private static final String KEY_COMPLETED_IDS = "completed_ids";
     private static final String KEY_ACTIVITY_LOGS = "activity_logs";
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
+    private static final String KEY_LOGGED_IN = "logged_in";
+    private static final String KEY_USER_IDENTITY = "user_identity";
 
     private static KarmaManager instance;
     private final SharedPreferences prefs;
@@ -47,6 +49,28 @@ public class KarmaManager {
 
     public void setOnboardingCompleted(boolean completed) {
         prefs.edit().putBoolean(KEY_ONBOARDING_DONE, completed).apply();
+    }
+
+    public boolean isLoggedIn() {
+        return prefs.getBoolean(KEY_LOGGED_IN, false);
+    }
+
+    public void setLoggedIn(boolean loggedIn, String identity) {
+        prefs.edit()
+                .putBoolean(KEY_LOGGED_IN, loggedIn)
+                .putString(KEY_USER_IDENTITY, identity)
+                .apply();
+    }
+
+    public String getUserIdentity() {
+        return prefs.getString(KEY_USER_IDENTITY, "Kindness Member");
+    }
+
+    public void logout() {
+        prefs.edit()
+                .putBoolean(KEY_LOGGED_IN, false)
+                .remove(KEY_USER_IDENTITY)
+                .apply();
     }
 
     public int getTotalKarma() {

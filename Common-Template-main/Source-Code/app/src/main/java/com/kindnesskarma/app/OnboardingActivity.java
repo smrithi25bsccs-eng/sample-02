@@ -83,8 +83,10 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void finishOnboarding() {
-        KarmaManager.getInstance(this).setOnboardingCompleted(true);
-        startActivity(new Intent(this, MainActivity.class));
+        KarmaManager km = KarmaManager.getInstance(this);
+        km.setOnboardingCompleted(true);
+        Class<?> target = km.isLoggedIn() ? MainActivity.class : AuthActivity.class;
+        startActivity(new Intent(this, target));
         finish();
     }
 }
