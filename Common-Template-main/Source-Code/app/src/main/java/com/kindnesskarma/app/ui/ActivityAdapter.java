@@ -40,6 +40,12 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
         }
         holder.tvMeta.setText(log.getCategory() + " • " + log.getTimestamp());
         holder.tvKarma.setText("+" + log.getKarmaEarned());
+        if (log.getPhotoUri() != null && !log.getPhotoUri().isEmpty()) {
+            holder.ivPhoto.setVisibility(View.VISIBLE);
+            holder.ivPhoto.setImageURI(android.net.Uri.parse(log.getPhotoUri()));
+        } else {
+            holder.ivPhoto.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -52,6 +58,7 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
         final TextView tvDesc;
         final TextView tvMeta;
         final TextView tvKarma;
+        final android.widget.ImageView ivPhoto;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -59,6 +66,7 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
             tvDesc = itemView.findViewById(R.id.tv_act_desc);
             tvMeta = itemView.findViewById(R.id.tv_act_meta);
             tvKarma = itemView.findViewById(R.id.tv_act_karma);
+            ivPhoto = itemView.findViewById(R.id.iv_act_photo);
         }
     }
 }

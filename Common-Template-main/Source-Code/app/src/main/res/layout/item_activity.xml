@@ -47,6 +47,14 @@
                 android:text="Community • Yesterday"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/iv_act_photo"
+                android:layout_width="match_parent"
+                android:layout_height="110dp"
+                android:layout_marginTop="8dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
         </LinearLayout>
 
         <TextView

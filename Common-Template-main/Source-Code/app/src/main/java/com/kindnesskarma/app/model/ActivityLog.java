@@ -6,13 +6,15 @@ public class ActivityLog {
     private final String category;
     private final int karmaEarned;
     private final String timestamp;
+    private final String photoUri;
 
-    public ActivityLog(String title, String description, String category, int karmaEarned, String timestamp) {
+    public ActivityLog(String title, String description, String category, int karmaEarned, String timestamp, String photoUri) {
         this.title = title;
         this.description = description;
         this.category = category;
         this.karmaEarned = karmaEarned;
         this.timestamp = timestamp;
+        this.photoUri = photoUri;
     }
 
     public String getTitle() { return title; }
@@ -20,4 +22,5 @@ public class ActivityLog {
     public String getCategory() { return category; }
     public int getKarmaEarned() { return karmaEarned; }
     public String getTimestamp() { return timestamp; }
+    public String getPhotoUri() { return photoUri; }
 }

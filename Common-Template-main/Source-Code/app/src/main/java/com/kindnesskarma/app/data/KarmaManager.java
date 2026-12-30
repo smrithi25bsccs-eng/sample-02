@@ -171,21 +171,21 @@ public class KarmaManager {
                 .putInt(KEY_STREAK, newStreak)
                 .apply();
 
-        addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null);
+        addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null, null);
     }
 
-    public void logCustomKindness(String title, String description, String category, int karmaPoints, String customDate) {
+    public void logCustomKindness(String title, String description, String category, int karmaPoints, String customDate, String photoUri) {
         int newKarma = getTotalKarma() + karmaPoints;
         prefs.edit().putInt(KEY_KARMA, newKarma).apply();
-        addActivityLog(title, description, category, karmaPoints, customDate);
+        addActivityLog(title, description, category, karmaPoints, customDate, photoUri);
     }
 
-    private void addActivityLog(String title, String description, String category, int karmaEarned, String customDate) {
+    private void addActivityLog(String title, String description, String category, int karmaEarned, String customDate, String photoUri) {
         List<ActivityLog> logs = getActivityLogs();
         String timestamp = (customDate != null && !customDate.isEmpty())
                 ? customDate
                 : new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()).format(new Date());
-        logs.add(0, new ActivityLog(title, description, category, karmaEarned, timestamp));
+        logs.add(0, new ActivityLog(title, description, category, karmaEarned, timestamp, photoUri));
 
         JSONArray array = new JSONArray();
         for (ActivityLog log : logs) {
@@ -196,6 +196,7 @@ public class KarmaManager {
                 obj.put("category", log.getCategory());
                 obj.put("karma", log.getKarmaEarned());
                 obj.put("time", log.getTimestamp());
+                obj.put("photo", log.getPhotoUri() != null ? log.getPhotoUri() : "");
                 array.put(obj);
             } catch (JSONException ignored) {}
         }
@@ -206,9 +207,9 @@ public class KarmaManager {
         List<ActivityLog> logs = new ArrayList<>();
         String raw = prefs.getString(KEY_ACTIVITY_LOGS, null);
         if (raw == null) {
-            logs.add(new ActivityLog("Helped neighbor carry groceries", "Carried two heavy bags up the stairs.", "Helping People", 30, "Yesterday, 5:40 PM"));
-            logs.add(new ActivityLog("Donated winter coat", "Dropped off a clean coat at the shelter.", "Community Service", 50, "Dec 28, 11:15 AM"));
-            logs.add(new ActivityLog("Planted herbs in community garden", "Added basil and mint to the shared bed.", "Environment", 40, "Dec 27, 9:30 AM"));
+            logs.add(new ActivityLog("Helped neighbor carry groceries", "Carried two heavy bags up the stairs.", "Helping People", 30, "Yesterday, 5:40 PM", ""));
+            logs.add(new ActivityLog("Donated winter coat", "Dropped off a clean coat at the shelter.", "Community Service", 50, "Dec 28, 11:15 AM", ""));
+            logs.add(new ActivityLog("Planted herbs in community garden", "Added basil and mint to the shared bed.", "Environment", 40, "Dec 27, 9:30 AM", ""));
             return logs;
         }
         try {
@@ -220,7 +221,8 @@ public class KarmaManager {
                         obj.optString("desc", ""),
                         obj.getString("category"),
                         obj.getInt("karma"),
-                        obj.getString("time")
+                        obj.getString("time"),
+                        obj.optString("photo", "")
                 ));
             }
         } catch (JSONException ignored) {}

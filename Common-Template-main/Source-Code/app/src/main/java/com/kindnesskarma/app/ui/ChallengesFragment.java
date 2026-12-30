@@ -33,6 +33,19 @@ public class ChallengesFragment extends Fragment {
     private TextView tvQuote;
     private RecyclerView rvChallenges;
     private String selectedCategory = "All";
+    private String pendingPhotoUri = "";
+    private android.widget.ImageView pendingPhotoPreview;
+
+    private final androidx.activity.result.ActivityResultLauncher<String> photoPickerLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    pendingPhotoUri = uri.toString();
+                    if (pendingPhotoPreview != null) {
+                        pendingPhotoPreview.setVisibility(View.VISIBLE);
+                        pendingPhotoPreview.setImageURI(uri);
+                    }
+                }
+            });
 
     private final String[] quotes = {
             "“No act of kindness, no matter how small, is ever wasted.” — Aesop",
@@ -136,6 +149,11 @@ public class ChallengesFragment extends Fragment {
         EditText etDesc = dialogView.findViewById(R.id.et_act_desc);
         android.widget.Spinner spinnerCategory = dialogView.findViewById(R.id.spinner_act_category);
         android.widget.Button btnPickDate = dialogView.findViewById(R.id.btn_pick_date);
+        android.widget.Button btnAttachPhoto = dialogView.findViewById(R.id.btn_attach_photo);
+        pendingPhotoPreview = dialogView.findViewById(R.id.iv_photo_preview);
+        pendingPhotoUri = "";
+
+        btnAttachPhoto.setOnClickListener(v -> photoPickerLauncher.launch("image/*"));
 
         String[] categories = {"Helping People", "Environment", "Animal Care", "Family", "Community Service"};
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
@@ -162,7 +180,7 @@ public class ChallengesFragment extends Fragment {
                     String desc = etDesc.getText().toString().trim();
                     String category = spinnerCategory.getSelectedItem().toString();
                     if (!title.isEmpty()) {
-                        karmaManager.logCustomKindness(title, desc, category, 25, selectedDate[0]);
+                        karmaManager.logCustomKindness(title, desc, category, 25, selectedDate[0], pendingPhotoUri);
                         Toast.makeText(requireContext(), "+25 Karma earned!", Toast.LENGTH_SHORT).show();
                         refreshUI();
                     }
