@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Outer Globe Circle -->
+    <path
+        android:fillColor="#1AFFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:pathData="M60,10 A50,50 0 1,1 59.99,10 Z" />
+
+    <!-- Globe Latitude Lines -->
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M14,42 Q60,34 106,42" />
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M14,78 Q60,86 106,78" />
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M10,60 L110,60" />
+
+    <!-- Globe Longitude Arcs -->
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M60,10 Q32,60 60,110" />
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M60,10 Q88,60 60,110" />
+
+    <!-- Center Heart Emblem -->
+    <path
+        android:fillColor="#F59E0B"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M60,86 C60,86 34,68 34,51 C34,42 41,36 49,36 C54,36 58,39 60,43 C62,39 66,36 71,36 C79,36 86,42 86,51 C86,68 60,86 60,86 Z" />
+</vector>
