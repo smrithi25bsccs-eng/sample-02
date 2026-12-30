@@ -23,10 +23,12 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
     }
 
     private final List<Challenge> challenges;
+    private final int totalKarma;
     private final OnChallengeCompleteListener listener;
 
-    public ChallengeAdapter(List<Challenge> challenges, OnChallengeCompleteListener listener) {
+    public ChallengeAdapter(List<Challenge> challenges, int totalKarma, OnChallengeCompleteListener listener) {
         this.challenges = challenges;
+        this.totalKarma = totalKarma;
         this.listener = listener;
     }
 
@@ -51,6 +53,10 @@ public class ChallengeAdapter extends RecyclerView.Adapter<ChallengeAdapter.View
             holder.btnComplete.setText("Completed ✓");
             holder.btnComplete.setEnabled(false);
             holder.btnComplete.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.success));
+        } else if (item.getRequiredKarma() > totalKarma) {
+            holder.btnComplete.setText("Locked (Requires " + item.getRequiredKarma() + " Karma)");
+            holder.btnComplete.setEnabled(false);
+            holder.btnComplete.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.text_secondary));
         } else {
             holder.btnComplete.setText("Complete Challenge");
             holder.btnComplete.setEnabled(true);

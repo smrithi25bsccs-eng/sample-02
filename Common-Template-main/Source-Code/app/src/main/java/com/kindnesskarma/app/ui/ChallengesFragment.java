@@ -106,7 +106,7 @@ public class ChallengesFragment extends Fragment {
                 filtered.add(c);
             }
         }
-        rvChallenges.setAdapter(new ChallengeAdapter(filtered, new ChallengeAdapter.OnChallengeCompleteListener() {
+        rvChallenges.setAdapter(new ChallengeAdapter(filtered, karmaManager.getTotalKarma(), new ChallengeAdapter.OnChallengeCompleteListener() {
             @Override
             public void onComplete(Challenge challenge) {
                 String milestone = karmaManager.completeChallenge(challenge);

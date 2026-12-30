@@ -86,10 +86,11 @@ public class KarmaManager {
 
     public String getRankTitle() {
         int karma = getTotalKarma();
-        if (karma >= 500) return "Kindness Champion";
-        if (karma >= 250) return "Community Beacon";
-        if (karma >= 100) return "Ripple Maker";
-        return "Seedling";
+        if (karma >= 1000) return "Legend";
+        if (karma >= 500) return "Hero";
+        if (karma >= 250) return "Champion";
+        if (karma >= 100) return "Explorer";
+        return "Beginner";
     }
 
     public List<Challenge> getDailyChallenges() {
@@ -120,6 +121,12 @@ public class KarmaManager {
                 ordered.add(pool.get(i));
             }
         }
+        ordered.add(new Challenge("s1", "Organize a Neighborhood Swap", "Special Milestone: Host a book or clothing swap for neighbors.", "Community Service", 100,
+                "1. Pick a date and invite neighbors.\n2. Set up a table for books, clothes, or toys.",
+                "Medium", "45 mins", 150, completed.contains("s1")));
+        ordered.add(new Challenge("s2", "Lead a Park Restoration", "Special Milestone: Gather 3 friends to clean and plant in a local park.", "Environment", 150,
+                "1. Coordinate with 2-3 friends.\n2. Spend an hour cleaning or planting.",
+                "Hard", "90 mins", 300, completed.contains("s2")));
         return ordered;
     }
 
