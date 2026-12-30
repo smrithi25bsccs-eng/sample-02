@@ -120,6 +120,43 @@ public class KarmaManager {
         return ordered;
     }
 
+    public Challenge generateRandomChallenge(String preferredCategory) {
+        List<Challenge> randomPool = new ArrayList<>();
+        randomPool.add(new Challenge("r1", "Leave a Kind Note", "Leave an encouraging sticky note on a coworker's or family member's desk.", "Helping People", 25,
+                "1. Grab a sticky note or small card.\n2. Write a genuine, uplifting message.\n3. Place it where they will find it.",
+                "Easy", "5 mins", false));
+        randomPool.add(new Challenge("r2", "Reusable Bag Day", "Use only reusable bags and bottles for the entire day.", "Environment", 30,
+                "1. Pack a reusable tote and water bottle before heading out.\n2. Decline single-use plastic bags or cups.",
+                "Easy", "All day", false));
+        randomPool.add(new Challenge("r3", "Walk a Shelter Dog", "Offer to walk a neighbor's dog or volunteer at an animal shelter.", "Animal Care", 45,
+                "1. Check with a neighbor or local shelter.\n2. Spend 20–30 minutes walking or playing with a pet.",
+                "Medium", "30 mins", false));
+        randomPool.add(new Challenge("r4", "Cook a Family Treat", "Prepare a favorite snack or tea for someone in your household.", "Family", 30,
+                "1. Ask what they'd enjoy.\n2. Prepare and serve it with a smile.",
+                "Easy", "15 mins", false));
+        randomPool.add(new Challenge("r5", "Donate Unused Books", "Gather 2-3 books you've finished and place them in a Little Free Library.", "Community Service", 40,
+                "1. Pick 2-3 books in good condition.\n2. Drop them off at a neighborhood book box or library.",
+                "Easy", "15 mins", false));
+
+        Set<String> recentTitles = new HashSet<>();
+        for (ActivityLog log : getActivityLogs()) {
+            recentTitles.add(log.getTitle());
+        }
+
+        List<Challenge> candidates = new ArrayList<>();
+        for (Challenge c : randomPool) {
+            boolean matchesPref = "All".equals(preferredCategory) || preferredCategory.equals(c.getCategory());
+            if (matchesPref && !recentTitles.contains(c.getTitle())) {
+                candidates.add(c);
+            }
+        }
+        if (candidates.isEmpty()) {
+            candidates = randomPool;
+        }
+        int idx = new java.util.Random().nextInt(candidates.size());
+        return candidates.get(idx);
+    }
+
     public void completeChallenge(Challenge challenge) {
         if (challenge.isCompleted()) return;
         Set<String> completed = new HashSet<>(prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>()));

@@ -56,6 +56,10 @@ public class ChallengesFragment extends Fragment {
         rvChallenges.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         view.findViewById(R.id.btn_log_custom).setOnClickListener(v -> showLogCustomDialog());
+        view.findViewById(R.id.btn_random_challenge).setOnClickListener(v -> {
+            Challenge randomChallenge = karmaManager.generateRandomChallenge(selectedCategory);
+            showChallengeDetailsDialog(randomChallenge);
+        });
 
         ChipGroup chipGroup = view.findViewById(R.id.chip_group_categories);
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
