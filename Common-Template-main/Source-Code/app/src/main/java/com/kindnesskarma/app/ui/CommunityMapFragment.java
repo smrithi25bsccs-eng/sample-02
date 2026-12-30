@@ -1,0 +1,85 @@
+package com.kindnesskarma.app.ui;
+
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+
+import com.kindnesskarma.app.R;
+import com.kindnesskarma.app.data.KarmaManager;
+import com.kindnesskarma.app.model.CommunityPin;
+
+import java.util.List;
+
+public class CommunityMapFragment extends Fragment {
+
+    private TextView tvPinTitle;
+    private TextView tvPinNeighborhood;
+    private TextView tvPinDesc;
+    private TextView tvPinKarma;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_map, container, false);
+
+        tvPinTitle = view.findViewById(R.id.tv_pin_title);
+        tvPinNeighborhood = view.findViewById(R.id.tv_pin_neighborhood);
+        tvPinDesc = view.findViewById(R.id.tv_pin_desc);
+        tvPinKarma = view.findViewById(R.id.tv_pin_karma);
+        FrameLayout mapCanvas = view.findViewById(R.id.map_canvas);
+
+        List<CommunityPin> pins = KarmaManager.getInstance(requireContext()).getCommunityPins();
+        if (!pins.isEmpty()) {
+            showPinDetails(pins.get(0));
+        }
+
+        mapCanvas.post(() -> {
+            int width = mapCanvas.getWidth();
+            int height = mapCanvas.getHeight();
+            int pinSize = (int) (36 * getResources().getDisplayMetrics().density);
+
+            for (int i = 0; i < pins.size(); i++) {
+                CommunityPin pin = pins.get(i);
+                TextView marker = new TextView(requireContext());
+                marker.setText(String.valueOf(i + 1));
+                marker.setTextColor(Color.WHITE);
+                marker.setGravity(Gravity.CENTER);
+                marker.setTextSize(13f);
+
+                GradientDrawable bg = new GradientDrawable();
+                bg.setShape(GradientDrawable.OVAL);
+                bg.setColor(ContextCompat.getColor(requireContext(), R.color.primary));
+                bg.setStroke(4, Color.WHITE);
+                marker.setBackground(bg);
+
+                FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(pinSize, pinSize);
+                params.leftMargin = Math.max(0, Math.min(width - pinSize, (int) (pin.getXPercent() * width) - pinSize / 2));
+                params.topMargin = Math.max(0, Math.min(height - pinSize, (int) (pin.getYPercent() * height) - pinSize / 2));
+                marker.setLayoutParams(params);
+
+                marker.setOnClickListener(v -> showPinDetails(pin));
+                mapCanvas.addView(marker);
+            }
+        });
+
+        return view;
+    }
+
+    private void showPinDetails(CommunityPin pin) {
+        tvPinTitle.setText(pin.getTitle());
+        tvPinNeighborhood.setText(pin.getNeighborhood() + " • " + pin.getCategory());
+        tvPinDesc.setText(pin.getDescription());
+        tvPinKarma.setText("+" + pin.getKarmaPoints() + " Community Karma");
+    }
+}

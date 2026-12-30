@@ -1,0 +1,145 @@
+package com.kindnesskarma.app.data;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.kindnesskarma.app.model.ActivityLog;
+import com.kindnesskarma.app.model.Challenge;
+import com.kindnesskarma.app.model.CommunityPin;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+public class KarmaManager {
+    private static final String PREFS_NAME = "kindness_karma_prefs";
+    private static final String KEY_KARMA = "total_karma";
+    private static final String KEY_STREAK = "daily_streak";
+    private static final String KEY_COMPLETED_IDS = "completed_ids";
+    private static final String KEY_ACTIVITY_LOGS = "activity_logs";
+
+    private static KarmaManager instance;
+    private final SharedPreferences prefs;
+
+    private KarmaManager(Context context) {
+        prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static synchronized KarmaManager getInstance(Context context) {
+        if (instance == null) {
+            instance = new KarmaManager(context);
+        }
+        return instance;
+    }
+
+    public int getTotalKarma() {
+        return prefs.getInt(KEY_KARMA, 120);
+    }
+
+    public int getDailyStreak() {
+        return prefs.getInt(KEY_STREAK, 3);
+    }
+
+    public String getRankTitle() {
+        int karma = getTotalKarma();
+        if (karma >= 500) return "Kindness Champion";
+        if (karma >= 250) return "Community Beacon";
+        if (karma >= 100) return "Ripple Maker";
+        return "Seedling";
+    }
+
+    public List<Challenge> getDailyChallenges() {
+        Set<String> completed = prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>());
+        List<Challenge> list = new ArrayList<>();
+        list.add(new Challenge("c1", "Pay It Forward Coffee", "Buy a coffee or snack for the person behind you in line.", "Community", 35, completed.contains("c1")));
+        list.add(new Challenge("c2", "Neighborhood Litter Pick", "Pick up 5 pieces of litter during your daily walk.", "Environment", 40, completed.contains("c2")));
+        list.add(new Challenge("c3", "Send a Gratitude Note", "Message a friend, mentor, or family member thanking them.", "Connection", 25, completed.contains("c3")));
+        list.add(new Challenge("c4", "Share a Book or Meal", "Donate a book to a little free library or share extra food.", "Generosity", 50, completed.contains("c4")));
+        list.add(new Challenge("c5", "Compliment a Stranger", "Give a genuine, kind compliment to brighten someone's day.", "Positivity", 20, completed.contains("c5")));
+        return list;
+    }
+
+    public void completeChallenge(Challenge challenge) {
+        if (challenge.isCompleted()) return;
+        Set<String> completed = new HashSet<>(prefs.getStringSet(KEY_COMPLETED_IDS, new HashSet<>()));
+        completed.add(challenge.getId());
+
+        int newKarma = getTotalKarma() + challenge.getKarmaPoints();
+        int newStreak = getDailyStreak() + (completed.size() == 1 ? 1 : 0);
+
+        prefs.edit()
+                .putStringSet(KEY_COMPLETED_IDS, completed)
+                .putInt(KEY_KARMA, newKarma)
+                .putInt(KEY_STREAK, newStreak)
+                .apply();
+
+        addActivityLog(challenge.getTitle(), challenge.getCategory(), challenge.getKarmaPoints());
+    }
+
+    public void logCustomKindness(String title, String category, int karmaPoints) {
+        int newKarma = getTotalKarma() + karmaPoints;
+        prefs.edit().putInt(KEY_KARMA, newKarma).apply();
+        addActivityLog(title, category, karmaPoints);
+    }
+
+    private void addActivityLog(String title, String category, int karmaEarned) {
+        List<ActivityLog> logs = getActivityLogs();
+        String timestamp = new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()).format(new Date());
+        logs.add(0, new ActivityLog(title, category, karmaEarned, timestamp));
+
+        JSONArray array = new JSONArray();
+        for (ActivityLog log : logs) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("title", log.getTitle());
+                obj.put("category", log.getCategory());
+                obj.put("karma", log.getKarmaEarned());
+                obj.put("time", log.getTimestamp());
+                array.put(obj);
+            } catch (JSONException ignored) {}
+        }
+        prefs.edit().putString(KEY_ACTIVITY_LOGS, array.toString()).apply();
+    }
+
+    public List<ActivityLog> getActivityLogs() {
+        List<ActivityLog> logs = new ArrayList<>();
+        String raw = prefs.getString(KEY_ACTIVITY_LOGS, null);
+        if (raw == null) {
+            logs.add(new ActivityLog("Helped neighbor carry groceries", "Community", 30, "Yesterday, 5:40 PM"));
+            logs.add(new ActivityLog("Donated winter coat", "Generosity", 50, "Dec 28, 11:15 AM"));
+            logs.add(new ActivityLog("Planted herbs in community garden", "Environment", 40, "Dec 27, 9:30 AM"));
+            return logs;
+        }
+        try {
+            JSONArray array = new JSONArray(raw);
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject obj = array.getJSONObject(i);
+                logs.add(new ActivityLog(
+                        obj.getString("title"),
+                        obj.getString("category"),
+                        obj.getInt("karma"),
+                        obj.getString("time")
+                ));
+            }
+        } catch (JSONException ignored) {}
+        return logs;
+    }
+
+    public List<CommunityPin> getCommunityPins() {
+        List<CommunityPin> pins = new ArrayList<>();
+        pins.add(new CommunityPin("Free Little Pantry", "Oakwood Park", "Stocked with canned goods & books by 12 neighbors.", "Generosity", 50, 0.24f, 0.28f));
+        pins.add(new CommunityPin("Park Cleanup Crew", "Riverside Trail", "Collected 8 bags of recyclables this morning.", "Environment", 45, 0.68f, 0.22f));
+        pins.add(new CommunityPin("Senior Tech Help", "Maple Library", "Volunteers helping seniors set up video calls.", "Community", 40, 0.45f, 0.52f));
+        pins.add(new CommunityPin("Warm Coat Drive", "Central Plaza", "35 coats donated for the winter shelter.", "Generosity", 60, 0.75f, 0.68f));
+        pins.add(new CommunityPin("Community Garden", "Elm Street", "Fresh herbs & veggies shared freely with locals.", "Environment", 35, 0.22f, 0.74f));
+        return pins;
+    }
+}

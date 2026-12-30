@@ -1,0 +1,56 @@
+package com.kindnesskarma.app.ui;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.kindnesskarma.app.R;
+import com.kindnesskarma.app.model.ActivityLog;
+
+import java.util.List;
+
+public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHolder> {
+
+    private final List<ActivityLog> logs;
+
+    public ActivityAdapter(List<ActivityLog> logs) {
+        this.logs = logs;
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_activity, parent, false);
+        return new ViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        ActivityLog log = logs.get(position);
+        holder.tvTitle.setText(log.getTitle());
+        holder.tvMeta.setText(log.getCategory() + " • " + log.getTimestamp());
+        holder.tvKarma.setText("+" + log.getKarmaEarned());
+    }
+
+    @Override
+    public int getItemCount() {
+        return logs.size();
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        final TextView tvTitle;
+        final TextView tvMeta;
+        final TextView tvKarma;
+
+        ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvTitle = itemView.findViewById(R.id.tv_act_title);
+            tvMeta = itemView.findViewById(R.id.tv_act_meta);
+            tvKarma = itemView.findViewById(R.id.tv_act_karma);
+        }
+    }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KindnessKarma</string>
+    <string name="nav_challenges">Challenges</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_map">Community Map</string>
+</resources>
