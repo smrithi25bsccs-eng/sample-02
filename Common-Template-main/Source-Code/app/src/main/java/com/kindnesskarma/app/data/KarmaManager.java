@@ -29,6 +29,7 @@ public class KarmaManager {
     private static final String KEY_LOGGED_IN = "logged_in";
     private static final String KEY_USER_IDENTITY = "user_identity";
     private static final String KEY_LAST_ACTIVE_DATE = "last_active_date";
+    private static final String KEY_ACTIVE_DATES = "active_dates";
 
     private static KarmaManager instance;
     private final SharedPreferences prefs;
@@ -196,6 +197,7 @@ public class KarmaManager {
                 .apply();
 
         addActivityLog(challenge.getTitle(), challenge.getDescription(), challenge.getCategory(), challenge.getKarmaPoints(), null, null);
+        recordActiveDate(today);
         return milestoneMsg;
     }
 
@@ -203,6 +205,31 @@ public class KarmaManager {
         int newKarma = getTotalKarma() + karmaPoints;
         prefs.edit().putInt(KEY_KARMA, newKarma).apply();
         addActivityLog(title, description, category, karmaPoints, customDate, photoUri);
+        String isoDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        recordActiveDate(isoDate);
+    }
+
+    private void recordActiveDate(String isoDate) {
+        Set<String> dates = new HashSet<>(getActiveDates());
+        dates.add(isoDate);
+        prefs.edit().putStringSet(KEY_ACTIVE_DATES, dates).apply();
+    }
+
+    public Set<String> getActiveDates() {
+        Set<String> stored = prefs.getStringSet(KEY_ACTIVE_DATES, null);
+        if (stored != null) {
+            return stored;
+        }
+        Set<String> defaults = new HashSet<>();
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        defaults.add(fmt.format(cal.getTime()));
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -2);
+        defaults.add(fmt.format(cal.getTime()));
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        defaults.add(fmt.format(cal.getTime()));
+        return defaults;
     }
 
     private void addActivityLog(String title, String description, String category, int karmaEarned, String customDate, String photoUri) {
